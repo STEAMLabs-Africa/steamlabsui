@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: steamlabsui:latest
+    container_name: steamlabsui_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true

@@ -3,3 +3,4 @@ dist
 *.tgz
 docs-dist/
 docs/site/all-examples.generated.ts
+.env
