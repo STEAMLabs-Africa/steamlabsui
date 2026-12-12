@@ -57,6 +57,12 @@ Every UI component found across the STEAMLabs Africa repositories on 2026-10-11,
 | `Reveal` | Motion | website `Reveal`; SLAP `Reveal`; forms `landing/Reveal` |
 | `CountUp` | Motion | website `CountUp` |
 | `SignInButton` | Actions | steamlabs-id-check (STEAMLabs ID sign-in) |
+| `Christmas`, `ChristmasPreview`, `isChristmasSeason`, `useChristmasActive` | Seasonal | website `christmas/christmas`, `christmas/season` |
+| `SnowCap`, `SnowDrift`, `Icicles`, `SantaHat`, `SantaHatGraphic`, `Snowflake` | Seasonal | website `christmas/decorations` |
+| `Frost`, `Baubles` | Seasonal | website `christmas/frost` |
+| `Snowfall` | Seasonal | website `christmas/snowfall` |
+| `SnowGlobe` | Seasonal | website `christmas/snow-globe` |
+| `ChristmasCountdown` | Seasonal | website `christmas/christmas-countdown` (red band recoloured to brand tones) |
 
 ## Next candidates (not in v1.0)
 
@@ -91,7 +97,7 @@ These are tied to one product's data or routing, so they stay where they are and
 | | Count |
 |---|---|
 | Component files scanned (excluding hooks and index files) | 181 |
-| Component families in the library (v1.0) | 45 |
-| React exports in the library (including `Logo`) | 70 |
+| Component families in the library (v1.1) | 51 |
+| React exports in the library (including `Logo`) | 85 |
 | Next candidates | 20 |
 | Staying in their apps | the rest, listed above |

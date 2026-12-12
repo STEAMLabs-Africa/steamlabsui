@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the **Seasonal** category with Christmas decorations, all in brand colours: `Christmas` (wraps any element and adds `snowCap`, `snowDrift`, `icicles`, `santaHat`, `frost` or `baubles`), `SnowCap`, `SnowDrift`, `Icicles`, `SantaHat`, `SantaHatGraphic`, `Snowflake`, `Frost`, `Baubles`, `Snowfall` (with an optional gathering bank), `SnowGlobe` (snow that settles and can be tilted and shaken on phones) and `ChristmasCountdown` (Clover Green by default, or Jazzberry Jam or Pacific Blue).
+- Seasonal pieces switch themselves on from 1 December to 6 January, checked after mount so prerendered pages hydrate cleanly. `ChristmasPreview` forces them on for previews; `isChristmasSeason` and `useChristmasActive` are exported for your own seasonal touches.
+
 ## 1.0.0
 
 - Renamed the package from `@steamlabs/ui` to `steamlabsui`.

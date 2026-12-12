@@ -34,7 +34,7 @@ writeFileSync(
 );
 const { examples } = (await import("./all-examples.generated")) as { examples: Example[] };
 
-const categories = ["Foundations", "Layout", "Typography", "Actions", "Forms", "Data display", "Navigation", "Feedback", "Overlays", "Motion"] as const;
+const categories = ["Foundations", "Layout", "Typography", "Actions", "Forms", "Data display", "Navigation", "Feedback", "Overlays", "Motion", "Seasonal"] as const;
 const byCategory = categories.map((c) => ({ c, items: examples.filter((e) => e.category === c) })).filter((g) => g.items.length);
 
 // "Replaces" column from the inventory, keyed by each backticked name in the first column.

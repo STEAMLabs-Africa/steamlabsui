@@ -16,7 +16,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const categories = ["Foundations", "Layout", "Typography", "Actions", "Forms", "Data display", "Navigation", "Feedback", "Overlays", "Motion"];
+const categories = ["Foundations", "Layout", "Typography", "Actions", "Forms", "Data display", "Navigation", "Feedback", "Overlays", "Motion", "Seasonal"];
 
 const args = process.argv.slice(2);
 const name = args[0];

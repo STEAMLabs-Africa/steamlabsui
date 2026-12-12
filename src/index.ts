@@ -63,6 +63,20 @@ export type { DialogProps, TooltipProps } from "./components/Overlay";
 export { Reveal, CountUp } from "./components/Motion";
 export type { RevealProps, CountUpProps } from "./components/Motion";
 
+// Seasonal
+export {
+  Christmas, ChristmasPreview, isChristmasSeason, useChristmasActive,
+  SnowCap, SnowDrift, Icicles, SantaHat, SantaHatGraphic, Snowflake, Frost, Baubles,
+} from "./components/Christmas";
+export type {
+  ChristmasProps, ChristmasDecoration, SnowCapProps, SnowDriftProps, IciclesProps, SantaHatProps, SantaHatGraphicProps,
+  HatPosition, SnowflakeProps, FrostProps, FrostTone, BaublesProps, BaubleSpec,
+} from "./components/Christmas";
+export { Snowfall, SnowGlobe } from "./components/Snow";
+export type { SnowfallProps, SnowGlobeProps } from "./components/Snow";
+export { ChristmasCountdown } from "./components/ChristmasCountdown";
+export type { ChristmasCountdownProps, ChristmasCountdownLabels } from "./components/ChristmasCountdown";
+
 // Utilities
 export { cx } from "./components/utils";
 export * as tokens from "./tokens";
