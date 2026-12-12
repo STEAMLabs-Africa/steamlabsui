@@ -12,7 +12,7 @@ export interface Example {
   /** Anchor id, kebab-case. */
   id: string;
   name: string;
-  category: "Foundations" | "Layout" | "Typography" | "Actions" | "Forms" | "Data display" | "Navigation" | "Feedback" | "Overlays" | "Motion";
+  category: "Foundations" | "Layout" | "Typography" | "Actions" | "Forms" | "Data display" | "Navigation" | "Feedback" | "Overlays" | "Motion" | "Seasonal";
   summary: string;
   /** The live preview. Rendered on the server for the HTML tab, then mounted in the browser. */
   render: () => React.ReactElement;
