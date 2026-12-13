@@ -546,6 +546,105 @@
 .sla-sign-in-button--dark { background: var(--ink); color: var(--ink-foreground); border-color: var(--ink); font-size: 18px; font-weight: 700; }
 .sla-sign-in-button--block { display: flex; width: 100%; }
 
+/* Seasonal: Christmas. Decorations sit over their `relative` parent, ignore the
+   pointer and are hidden from screen readers. Snow is the page background with
+   a cool Pacific shade; the hat is Jazzberry Jam. Override --sla-snow and
+   --sla-snow-shade on any ancestor to change the snow. */
+.sla-christmas, .sla-countdown, .sla-snowfall, .sla-snow-globe {
+  --sla-snow: var(--background);
+  --sla-snow-shade: color-mix(in oklch, var(--pacific) 18%, var(--background));
+}
+.sla-christmas { position: relative; display: inline-block; }
+.sla-christmas--block { display: block; }
+.sla-snow-fill { fill: var(--sla-snow, var(--background)); }
+.sla-snow-shade { fill: var(--sla-snow-shade, var(--subtle)); }
+.sla-snow-cap, .sla-snow-drift, .sla-icicles, .sla-santa-hat, .sla-frost, .sla-baubles {
+  position: absolute; pointer-events: none; z-index: 2;
+}
+/* A faint cool edge so white snow still reads on a white page. */
+.sla-snow-cap, .sla-snow-drift, .sla-santa-hat { filter: drop-shadow(0 1px 1.5px rgba(30, 60, 95, .38)); }
+.sla-icicles { left: 0; top: 100%; width: 100%; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(30, 60, 95, .38)); }
+.sla-icicles__top { stop-color: var(--sla-snow, var(--background)); }
+.sla-icicles__tip { stop-color: var(--sla-snow-shade, var(--subtle)); }
+.sla-santa-hat { line-height: 0; }
+.sla-santa-hat__graphic { overflow: visible; }
+.sla-santa-hat__body { fill: var(--jazzberry); }
+.sla-santa-hat__fold { fill: color-mix(in oklch, var(--jazzberry) 75%, black); }
+.sla-snowflake { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
+.sla-frost { top: 0; left: 0; width: 100%; color: var(--sla-snow, var(--background)); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .18)); }
+.sla-frost--pacific { color: var(--pacific); filter: none; }
+.sla-baubles { inset: 0; z-index: 1; color: var(--sla-snow, var(--background)); }
+.sla-baubles--pacific { color: var(--pacific); }
+.sla-bauble { position: absolute; top: 0; transform-origin: 50% 0; animation: sla-swing 4s ease-in-out infinite alternate; }
+.sla-bauble__string { width: 1px; margin: 0 auto; background: currentColor; opacity: .8; }
+@media (max-width: 640px) { .sla-bauble--wide-only { display: none; } }
+@keyframes sla-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+.sla-snowfall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
+.sla-snowfall--contained { position: absolute; z-index: 2; }
+.sla-snowfall__column { position: absolute; top: 0; height: 100%; animation: sla-fall 12s linear infinite; }
+.sla-snowfall__column--land { animation-name: sla-land; }
+.sla-snowfall__flake {
+  display: block; border-radius: 50%; background: var(--sla-snow, var(--background));
+  box-shadow: 0 0 3px rgba(70, 110, 150, .45);
+  animation: sla-sway 4s ease-in-out infinite alternate;
+}
+.sla-snowfall__bank {
+  position: absolute; left: 0; bottom: 0; width: 100%; transform-origin: 50% 100%;
+  filter: drop-shadow(0 -1px 1.5px rgba(30, 60, 95, .3));
+}
+.sla-snowfall__bank--grow { animation: sla-gather 60s ease-out forwards; }
+@keyframes sla-fall { from { transform: translateY(-12px); } to { transform: translateY(var(--fall-to)); } }
+@keyframes sla-land { 0% { transform: translateY(-12px); opacity: 1; } 94% { opacity: 1; } 100% { transform: translateY(var(--fall-to)); opacity: 0; } }
+@keyframes sla-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
+@keyframes sla-gather { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+
+.sla-snow-globe { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+/* The canvas reads its snow colours from `color` and `border-top-color`. */
+.sla-snow-globe__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--sla-snow, var(--background)); border-top: 0 solid var(--sla-snow-shade, var(--subtle));
+}
+.sla-snow-globe__button, .sla-snow-globe__hint {
+  position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 4; margin: 0;
+  border-radius: 999px; font: 600 12px/16px var(--font-body);
+}
+.sla-snow-globe__button {
+  pointer-events: auto; cursor: pointer; border: 0; padding: 8px var(--space-4);
+  background: color-mix(in oklch, var(--background) 92%, transparent); color: var(--foreground);
+  box-shadow: var(--shadow-card); transition: background-color .15s;
+}
+.sla-snow-globe__button:hover { background: var(--background); }
+.sla-snow-globe__hint { pointer-events: none; padding: 6px var(--space-3); background: rgba(0, 0, 0, .25); color: var(--background); font-weight: 500; }
+
+.sla-countdown {
+  --sla-band: var(--ink);
+  position: relative; overflow: hidden; color: var(--ink-foreground);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in oklch, var(--sla-band) 85%, white) 0%, var(--sla-band) 55%, color-mix(in oklch, var(--sla-band) 78%, black) 100%);
+}
+.sla-countdown--jazzberry { --sla-band: var(--jazzberry); }
+.sla-countdown--pacific { --sla-band: var(--pacific); }
+.sla-countdown__body { position: relative; z-index: 3; max-width: 48rem; margin: 0 auto; padding: 128px var(--space-6) 56px; text-align: center; }
+.sla-countdown__title { margin: 0; font: 700 30px/1.2 var(--font-display); }
+.sla-countdown__description { margin: var(--space-3) 0 0; opacity: .85; }
+.sla-countdown__units { display: flex; justify-content: center; gap: 6px; margin-top: 28px; }
+.sla-countdown__unit { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 56px; }
+.sla-countdown__value {
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--background); color: var(--sla-band); box-shadow: var(--shadow-card);
+  font: 700 18px/1 var(--font-display); font-variant-numeric: tabular-nums;
+}
+.sla-countdown__label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+@media (min-width: 640px) {
+  .sla-countdown__body { padding-top: 144px; }
+  .sla-countdown__title { font-size: 36px; }
+  .sla-countdown__units { gap: var(--space-4); }
+  .sla-countdown__unit { width: 80px; }
+  .sla-countdown__value { width: 64px; height: 64px; font-size: 24px; }
+  .sla-countdown__label { font-size: 11px; letter-spacing: .18em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sla-btn, .sla-btn--cta:hover { transition: none; transform: none; }
   .sla-coded-card, .sla-coded-card:hover, .sla-tile, .sla-tile:hover { transition: none; transform: none; }
@@ -553,4 +652,6 @@
   .sla-skeleton, .sla-toast { animation: none; }
   .sla-reveal--armed { opacity: 1; transform: none; transition: none; }
   .sla-sign-in-button, .sla-sign-in-button:hover { transition: none; transform: none; }
+  .sla-bauble, .sla-snowfall__column, .sla-snowfall__flake, .sla-snowfall__bank--grow { animation: none; }
+  .sla-snow-globe__button { transition: none; }
 }

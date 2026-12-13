@@ -18,7 +18,7 @@ It stays in its app when it fetches data, knows about routes or tenants, or only
 bun run new Rating --category "Data display" --from "SLAP src/components/rating.tsx"
 ```
 
-Categories: Foundations, Layout, Typography, Actions, Forms, Data display, Navigation, Feedback, Overlays, Motion.
+Categories: Foundations, Layout, Typography, Actions, Forms, Data display, Navigation, Feedback, Overlays, Motion, Seasonal. Seasonal is for holiday decorations, which switch themselves on and off by date.
 
 This creates `src/components/Rating.tsx`, a `.sla-rating` block in `src/styles/components.css`, `tests/Rating.test.tsx` and `docs/site/examples/Rating.tsx`, adds the export to `src/index.ts`, and adds a row to the inventory.
 
