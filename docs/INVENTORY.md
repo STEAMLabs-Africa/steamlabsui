@@ -98,7 +98,7 @@ These are tied to one product's data or routing, so they stay where they are and
 | | Count |
 |---|---|
 | Component files scanned (excluding hooks and index files) | 181 |
-| Component families in the library (v1.1) | 52 |
+| Component families in the library (v1.2) | 52 |
 | React exports in the library (including `Logo`) | 86 |
 | Next candidates | 20 |
 | Staying in their apps | the rest, listed above |
