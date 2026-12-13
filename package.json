@@ -1,6 +1,6 @@
 {
   "name": "steamlabsui",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "STEAMLabs Africa UI library: design tokens, CSS and 70 React components, built from the STEAMLabs web design system and Brand Manual.",
   "license": "UNLICENSED",
   "type": "module",
