@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.3.0
+
+- Added `HangingSnowflakes` to the Seasonal category: put it inside a button or link (with `position: relative`) and two snowflakes drop on strings from its top edge on hover or keyboard focus, then sway to a stop. `tone` is `"light"` or `"pacific"`, `align` is `"start"`, `"center"` or `"after"` (just past the label), and `size` sets the larger flake. Hidden on touch screens, still for reduced motion.
+- Added `ChristmasMusic` and `ChristmasMusicButton`: quiet music looping behind the page (default volume 0.1) with a round bell to turn it off. The library ships the track as `steamlabsui/sounds/jingle-loop.mp3`, 29.6 seconds that loop without a seam. `paused` fades it out and waits, for example while `SnowfallLoader` plays. If the browser blocks sound, it starts on the visitor's first tap, click or key press. The bell and the loader's bell now share one on/off choice, remembered on the device.
+- `SnowfallLoader`'s jingle is quieter and no longer stops dead: it plays at 30% by default (new `volume` prop, 0 to 1), fades in, fades gently over the end of the recording, and fades out over 0.8 seconds when the bell turns it off. Sound now goes through Web Audio so the level and fades also work on iPhones.
+- Docs: a Christmas site mockup showing every seasonal touch together on a stand-in home page, with a switch for each.
+
 ## 1.2.1
 
 - `SnowfallLoader` on wide screens: the baubles keep their drawn size in the two top corners (they were stretched and cut off), and snowflakes stay tiny (they were enlarged past a flake limit). Large screens now draw up to 240,000 flakes, with a cheaper sway calculation to pay for it.
