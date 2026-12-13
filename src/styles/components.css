@@ -631,9 +631,11 @@
 .sla-snowfall-loader__content { position: relative; transition: filter .3s ease-out; }
 .sla-snowfall-loader--reveal .sla-snowfall-loader__content--glow { filter: drop-shadow(0 0 6px var(--fuel)) drop-shadow(0 0 18px var(--fuel)); }
 .sla-snowfall-loader__baubles {
-  position: absolute; top: 0; left: 0; width: 100%; height: 240px; opacity: .9;
+  position: absolute; top: 0; width: min(260px, 38%); height: auto; opacity: .9;
   fill: none; stroke: var(--sla-snow); stroke-linecap: round; stroke-linejoin: round;
 }
+.sla-snowfall-loader__baubles--left { left: 0; }
+.sla-snowfall-loader__baubles--right { right: 0; }
 .sla-snowfall-loader__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--sla-snow); }
 .sla-snowfall-loader__sound {
   position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; width: 40px; height: 40px; padding: 0;

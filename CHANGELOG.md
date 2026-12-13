@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `SnowfallLoader` on wide screens: the baubles keep their drawn size in the two top corners (they were stretched and cut off), and snowflakes stay tiny (they were enlarged past a flake limit). Large screens now draw up to 240,000 flakes, with a cheaper sway calculation to pay for it.
+
 ## 1.2.0
 
 - Added `SnowfallLoader` to the Seasonal category: a Christmas loading screen. Tiny snowflakes fall in from the top and multiply into thick snow without going fully white, the centre content glows Fuel Yellow, the screen cross-fades to the page behind, and the snow thins out (about 5.5 seconds). Line-drawn baubles hang from the top. A built-in sleigh-bell recording plays with the snow (a free-to-use sound effect, loaded only when a loader plays, also exported as `steamlabsui/sounds/jingle.mp3` and `.webm`); `sound` can instead take your own recording, or `"bells"` for bells generated in the browser, which are also the fallback; a bell button turns sound on or off and remembers the choice. Reduced-motion visitors get a plain fade and no sound.

@@ -9,11 +9,14 @@ const RAMP_FROM = 0.3, RAMP = 2.2, PEAK = 0.7, TAIL = 1.2;
 /** Seconds the loading screen shows for reduced-motion visitors before it fades. */
 const STILL = 1.2;
 /** Flakes per CSS pixel at the thickest point, and the most flakes ever drawn. */
-const DENSITY = 0.19, MAX_FLAKES = 90000, MAX_FLAKES_SMALL = 45000;
+const DENSITY = 0.19, MAX_FLAKES = 240000, MAX_FLAKES_SMALL = 45000;
 /** The simulation was tuned on a box this tall; speeds scale with the real height. */
 const TUNED_HEIGHT = 560;
 /** Most pixels the snow picture may have, so very large screens stay fast. */
-const MAX_PIXELS = 1_600_000;
+const MAX_PIXELS = 4_200_000;
+/** The flakes' sideways sway reads a sine from this table, which is far cheaper than working one out per flake. */
+const SINES = new Float32Array(1024).map((_, i) => Math.sin((i / 1024) * Math.PI * 2));
+const TO_SINE = 1024 / (Math.PI * 2);
 const SOUND_KEY = "steamlabsui:jingle";
 
 const smooth = (p: number) => {
@@ -52,9 +55,10 @@ function runSnow(canvas: HTMLCanvasElement, handlers: SnowHandlers): () => void 
   canvas.width = PW; canvas.height = PH;
   const image = ctx.createImageData(PW, PH), pix = new Uint32Array(image.data.buffer);
 
-  // Enough flakes for the same thickness on any screen; past the cap, each flake grows a little instead.
+  // Enough flakes for the same thickness on any screen. Flakes never grow: past the cap,
+  // a very large screen gets slightly thinner snow instead.
   const want = W * H * DENSITY, full = Math.min(want, W < 768 ? MAX_FLAKES_SMALL : MAX_FLAKES);
-  const grow = Math.sqrt(want / full), speed = H / TUNED_HEIGHT;
+  const speed = H / TUNED_HEIGHT;
   const max = Math.ceil(full * 1.5), peakRate = full * 0.76;
   // d is depth: nearer flakes are a touch bigger, brighter and faster.
   const X = new Float32Array(max), Y = new Float32Array(max), VY = new Float32Array(max), D = new Float32Array(max), PHASE = new Float32Array(max);
@@ -63,7 +67,7 @@ function runSnow(canvas: HTMLCanvasElement, handlers: SnowHandlers): () => void 
   const rgb = (getComputedStyle(canvas).color.match(/[\d.]+/g) ?? ["255", "255", "255"]).map(Number);
   const [red = 255, green = 255, blue = 255] = rgb;
   const colour = ((blue & 255) << 16) | ((green & 255) << 8) | (red & 255);
-  const flakeSize = (level: number) => Math.max(1, Math.round((level + 1) * res * grow));
+  const flakeSize = (level: number) => Math.max(1, Math.round((level + 1) * res));
   const sizes = [flakeSize(0), flakeSize(1), flakeSize(2)] as const;
 
   let n = 0, owed = 0, t = 0, peakAt = -1, thinAt = -1, raf = 0, stopped = false;
@@ -92,7 +96,7 @@ function runSnow(canvas: HTMLCanvasElement, handlers: SnowHandlers): () => void 
       for (let k = n - 1; k >= 0; k--) {
         const d = D[k]!;
         const y = (Y[k] = Y[k]! + VY[k]! * fast * dt);
-        const x = (X[k] = X[k]! + (wind * (0.6 + 0.5 * d) + Math.sin(t * (1.2 + d) + PHASE[k]!) * (22 - 12 * d)) * dt);
+        const x = (X[k] = X[k]! + (wind * (0.6 + 0.5 * d) + SINES[((t * (1.2 + d) + PHASE[k]!) * TO_SINE) & 1023]! * (22 - 12 * d)) * dt);
         if (y > H + 4 || x > W + 4) {
           n--; X[k] = X[n]!; Y[k] = Y[n]!; VY[k] = VY[n]!; D[k] = D[n]!; PHASE[k] = PHASE[n]!;
         }
@@ -116,7 +120,7 @@ function runSnow(canvas: HTMLCanvasElement, handlers: SnowHandlers): () => void 
     pix.fill(0);
     for (let k = 0; k < n; k++) {
       const d = D[k]!, level = d < 0.4 ? 0 : d < 0.8 ? 1 : 2, size = sizes[level], px = shades[level];
-      const x0 = Math.round(X[k]! * res - size / 2), y0 = Math.round(Y[k]! * res - size / 2);
+      const x0 = Math.floor(X[k]! * res - size / 2 + 0.5), y0 = Math.floor(Y[k]! * res - size / 2 + 0.5);
       if (x0 < 0 || y0 < 0 || x0 + size > PW || y0 + size > PH) continue;
       // The larger flakes have their corners left out, so they read as round.
       const round = size >= 3, last = size - 1;
@@ -259,27 +263,40 @@ const FLAKES = [
   flakePath([[0, -10, 0, -44], [0, -28, -11, -38], [0, -28, 11, -38], [0, -10, 8.7, -5]]),
   flakePath([[0, 0, 0, -44], [0, -30, -7, -37], [0, -30, 7, -37]]) + flakePath([[0, 0, 0, -24], [0, -24, -5, -29], [0, -24, 5, -29]], 6, Math.PI / 6),
 ];
-/** [x in an 800-wide strip, string length, radius, snowflake design] */
-const HANGING: [number, number, number, number][] = [
-  [62, 96, 30, 0], [132, 44, 19, 2], [196, 122, 23, 1], [742, 110, 32, 1], [676, 50, 20, 0], [612, 132, 22, 2],
-];
+/** A cluster of baubles: [x in a 260-wide strip, string length, radius, snowflake design]. */
+type Hanging = [number, number, number, number][];
+const HANGING_LEFT: Hanging = [[62, 96, 30, 0], [132, 44, 19, 2], [196, 122, 23, 1]];
+const HANGING_RIGHT: Hanging = [[202, 110, 32, 1], [136, 50, 20, 0], [72, 132, 22, 2]];
 
+/**
+ * Three baubles hanging in each top corner. Each cluster keeps its drawn size
+ * on any screen and only shrinks where the screen is too narrow for both.
+ */
 function HangingBaubles() {
   return (
-    <svg className="sla-snowfall-loader__baubles" viewBox="0 0 800 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      {HANGING.map(([x, length, r, design]) => {
-        const cy = length + r + 7, scale = (r - 7) / 50;
-        return (
-          <g key={x}>
-            <path d={`M${x} 0V${length}`} strokeWidth={1} />
-            <rect x={x - 4} y={length} width={8} height={7} rx={1.5} strokeWidth={1.3} />
-            <circle cx={x} cy={cy} r={r} strokeWidth={1.5} />
-            <circle cx={x} cy={cy} r={r - 4} strokeWidth={0.9} strokeDasharray="1 4" />
-            <path d={FLAKES[design]} transform={`translate(${x} ${cy}) scale(${scale.toFixed(3)})`} strokeWidth={1.4 / scale} />
-          </g>
-        );
-      })}
-    </svg>
+    <>
+      {([["left", HANGING_LEFT], ["right", HANGING_RIGHT]] as const).map(([side, cluster]) => (
+        <svg
+          key={side}
+          className={cx("sla-snowfall-loader__baubles", `sla-snowfall-loader__baubles--${side}`)}
+          viewBox="0 0 260 240"
+          aria-hidden="true"
+        >
+          {cluster.map(([x, length, r, design]) => {
+            const cy = length + r + 7, scale = (r - 7) / 50;
+            return (
+              <g key={x}>
+                <path d={`M${x} 0V${length}`} strokeWidth={1} />
+                <rect x={x - 4} y={length} width={8} height={7} rx={1.5} strokeWidth={1.3} />
+                <circle cx={x} cy={cy} r={r} strokeWidth={1.5} />
+                <circle cx={x} cy={cy} r={r - 4} strokeWidth={0.9} strokeDasharray="1 4" />
+                <path d={FLAKES[design]} transform={`translate(${x} ${cy}) scale(${scale.toFixed(3)})`} strokeWidth={1.4 / scale} />
+              </g>
+            );
+          })}
+        </svg>
+      ))}
+    </>
   );
 }
 
