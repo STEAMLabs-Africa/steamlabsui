@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.1
+
 - `SnowfallLoader` on wide screens: the baubles keep their drawn size in the two top corners (they were stretched and cut off), and snowflakes stay tiny (they were enlarged past a flake limit). Large screens now draw up to 240,000 flakes, with a cheaper sway calculation to pay for it.
 
 ## 1.2.0
