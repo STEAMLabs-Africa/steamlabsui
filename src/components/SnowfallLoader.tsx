@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cx } from "./utils";
+import { FADE_IN, FADE_OUT, audioContextClass, isJingleOn, rampGain, setJingleOn } from "./sound";
 import { useReducedMotion } from "./Christmas";
 
 /* ------------------------------------------------------------ timeline */
@@ -17,7 +18,6 @@ const MAX_PIXELS = 4_200_000;
 /** The flakes' sideways sway reads a sine from this table, which is far cheaper than working one out per flake. */
 const SINES = new Float32Array(1024).map((_, i) => Math.sin((i / 1024) * Math.PI * 2));
 const TO_SINE = 1024 / (Math.PI * 2);
-const SOUND_KEY = "steamlabsui:jingle";
 
 const smooth = (p: number) => {
   p = Math.min(1, Math.max(0, p));
@@ -148,17 +148,27 @@ function runSnow(canvas: HTMLCanvasElement, handlers: SnowHandlers): () => void 
 /* -------------------------------------------------------------- sound */
 
 interface Jingle {
-  /** Start from this many seconds into the loader. Silent if the browser has not allowed sound yet. */
+  /** Start from this many seconds into the loader, fading in. Silent if the browser has not allowed sound yet. */
   play: (from: number) => void;
+  /** Fade out and pause. It can be played again. */
   stop: () => void;
+  /** Fade out, then free the audio for good. */
+  release: () => void;
 }
+
+/** At the very start the fade in only takes the click off the first note. */
+const FADE_IN_START = 0.12;
+/** The recording's last seconds fade gently to nothing, so it never ends on a cut. */
+const CLIP_TAIL = 2.2;
 
 /**
  * Sleigh bells made in the browser, with no audio file: a shake of high,
  * slightly out-of-tune tones on a steady beat, then a rising chime at `chimeAt`.
+ * `level` is the overall loudness, 0 to 1.
  */
-function bellsJingle(chimeAt: number): Jingle {
+function bellsJingle(chimeAt: number, level: number): Jingle {
   let audio: AudioContext | null = null;
+  let master: GainNode | null = null;
   let timers: number[] = [];
   const ring = (out: GainNode, freqs: number[], dur: number, vol: number, delay = 0) => {
     if (!audio) return;
@@ -172,21 +182,32 @@ function bellsJingle(chimeAt: number): Jingle {
       o.connect(g).connect(out); o.start(t0); o.stop(t0 + d + 0.02);
     }
   };
+  // Fades whatever is ringing out, then closes its audio context.
   const stop = () => {
     timers.forEach((id) => window.clearTimeout(id));
     timers = [];
-    void audio?.close().catch(() => {});
-    audio = null;
+    const ctx = audio, out = master;
+    audio = null; master = null;
+    if (!ctx) return;
+    if (out && ctx.state === "running") {
+      rampGain(ctx, out, 0, FADE_OUT);
+      window.setTimeout(() => void ctx.close().catch(() => {}), FADE_OUT * 1000 + 60);
+    } else {
+      void ctx.close().catch(() => {});
+    }
   };
   return {
     stop,
+    release: stop,
     play: (from) => {
       stop();
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const Ctx = audioContextClass();
       if (!Ctx) return;
       const ctx = (audio = new Ctx());
-      const out = ctx.createGain();
-      out.gain.value = 0.5; out.connect(ctx.destination);
+      const out = (master = ctx.createGain());
+      out.gain.setValueAtTime(0, ctx.currentTime);
+      out.gain.linearRampToValueAtTime(level, ctx.currentTime + (from < 0.05 ? FADE_IN_START : FADE_IN));
+      out.connect(ctx.destination);
       void ctx.resume().catch(() => {});
       const bells = [2637, 3136, 3951, 4699, 5588, 6645];
       const later = (at: number, fn: () => void) => {
@@ -202,17 +223,25 @@ function bellsJingle(chimeAt: number): Jingle {
 }
 
 /**
- * A recording, played from the start of the loader. `load` gives its URL; if
- * the recording cannot be loaded or played, `fallback` takes over.
+ * A recording, played from the start of the loader at `volume` (0 to 1). It
+ * fades in when it starts and fades out whenever it stops, instead of
+ * cutting off. `load` gives its URL; if the recording cannot be loaded or
+ * played, `fallback` takes over.
+ *
+ * The sound goes through the Web Audio mixer, because Safari on iPhone
+ * ignores an audio element's own volume: without the mixer the fades and the
+ * lower level would do nothing there.
  */
-function clipJingle(load: () => Promise<string>, fallback: Jingle): Jingle {
+function clipJingle(load: () => Promise<string>, fallback: Jingle, volume: number): Jingle {
   let clip: HTMLAudioElement | null = null;
-  let failed = false, turn = 0;
+  let ctx: AudioContext | null = null;
+  let gain: GainNode | null = null;
+  let failed = false, turn = 0, pauseTimer = 0, fadeTimer = 0;
   // Fetched once, up front, so the sound is ready the moment it is wanted.
   const ready = load().then(
     (src) => new Promise<void>((resolve) => {
       const audio = new Audio();
-      audio.preload = "auto"; audio.volume = 0.6;
+      audio.preload = "auto";
       audio.addEventListener("canplaythrough", () => resolve(), { once: true });
       audio.addEventListener("error", () => { failed = true; resolve(); }, { once: true });
       audio.src = src;
@@ -220,22 +249,88 @@ function clipJingle(load: () => Promise<string>, fallback: Jingle): Jingle {
     }),
     () => { failed = true; },
   );
+  // Joins the clip to the mixer the first time it plays. An element can only
+  // be joined once, so the context lives until release().
+  const route = (audio: HTMLAudioElement) => {
+    if (ctx || gain) return;
+    const Ctx = audioContextClass();
+    try {
+      if (!Ctx) throw new Error("no Web Audio");
+      const c = new Ctx();
+      const g = c.createGain();
+      g.gain.value = 0;
+      c.createMediaElementSource(audio).connect(g).connect(c.destination);
+      ctx = c; gain = g;
+    } catch {
+      // No mixer: fall back to the element's own volume (ignored on iPhones).
+      audio.volume = 0;
+    }
+  };
+  // Without the mixer, steps the element's volume instead.
+  const stepVolume = (audio: HTMLAudioElement, to: number, secs: number) => {
+    window.clearInterval(fadeTimer);
+    const from = audio.volume, steps = Math.max(1, Math.round(secs * 30));
+    let n = 0;
+    fadeTimer = window.setInterval(() => {
+      n++;
+      audio.volume = Math.min(1, Math.max(0, from + ((to - from) * n) / steps));
+      if (n >= steps) window.clearInterval(fadeTimer);
+    }, (secs * 1000) / steps);
+  };
+  const fade = (audio: HTMLAudioElement, to: number, secs: number) => {
+    if (ctx && gain) rampGain(ctx, gain, to, secs);
+    else stepVolume(audio, to, secs);
+  };
+  const stop = () => {
+    turn++;
+    window.clearTimeout(pauseTimer);
+    fallback.stop();
+    const audio = clip;
+    if (!audio || audio.paused) return;
+    fade(audio, 0, FADE_OUT);
+    pauseTimer = window.setTimeout(() => audio.pause(), FADE_OUT * 1000 + 40);
+  };
   return {
-    stop: () => {
-      turn++;
-      clip?.pause();
-      fallback.stop();
+    stop,
+    release: () => {
+      stop();
+      fallback.release();
+      const c = ctx;
+      if (c) window.setTimeout(() => void c.close().catch(() => {}), FADE_OUT * 1000 + 120);
     },
     play: (from) => {
       const mine = ++turn, asked = performance.now();
+      window.clearTimeout(pauseTimer);
       void ready.then(() => {
         if (mine !== turn) return;
         const at = from + (performance.now() - asked) / 1000;
-        if (failed || !clip) return fallback.play(at);
-        if (Number.isFinite(clip.duration) && at >= clip.duration) return;
-        clip.currentTime = at;
+        const audio = clip;
+        if (failed || !audio) return fallback.play(at);
+        if (Number.isFinite(audio.duration) && at >= audio.duration) return;
+        route(audio);
+        void ctx?.resume().catch(() => {});
+        // Still sounding from a fade out that was cut short: carry on from
+        // here and fade back up. Otherwise start where the loader is.
+        if (audio.paused) {
+          audio.currentTime = at;
+          if (ctx && gain) gain.gain.setValueAtTime(0, ctx.currentTime);
+          else audio.volume = 0;
+        }
+        const fadeIn = from < 0.05 ? FADE_IN_START : FADE_IN;
+        fade(audio, volume, fadeIn);
+        // A long, gentle fade over the end of the recording.
+        if (ctx && gain && Number.isFinite(audio.duration)) {
+          const left = audio.duration - at;
+          if (left > CLIP_TAIL + fadeIn) {
+            const t = ctx.currentTime + left - CLIP_TAIL;
+            gain.gain.setValueAtTime(volume, t);
+            gain.gain.linearRampToValueAtTime(0, t + CLIP_TAIL);
+          } else {
+            gain.gain.linearRampToValueAtTime(0, ctx.currentTime + Math.max(0.1, left));
+          }
+        }
         // NotAllowedError means the visitor has not interacted yet: stay silent.
-        clip.play().catch((error: unknown) => {
+        audio.play().catch((error: unknown) => {
           if (mine !== turn || (error as { name?: string } | null)?.name !== "NotSupportedError") return;
           failed = true;
           fallback.play(from + (performance.now() - asked) / 1000);
@@ -320,6 +415,8 @@ export interface SnowfallLoaderProps extends React.HTMLAttributes<HTMLDivElement
    * cannot be played, the generated bells take over. Defaults to true.
    */
   sound?: boolean | "bells" | (string & {});
+  /** Loudness of the jingle, 0 to 1. Defaults to 0.3, so it sits behind the page. */
+  volume?: number;
   /** Labels for the bell button. */
   soundOnLabel?: string;
   soundOffLabel?: string;
@@ -339,7 +436,7 @@ export interface SnowfallLoaderProps extends React.HTMLAttributes<HTMLDivElement
 export const SnowfallLoader = React.forwardRef<HTMLDivElement, SnowfallLoaderProps>(
   (
     {
-      children, contained, baubles = true, glow = true, sound = true,
+      children, contained, baubles = true, glow = true, sound = true, volume = 0.3,
       soundOnLabel = "Turn jingle sound on", soundOffLabel = "Turn jingle sound off",
       onReveal, onDone, className, ...props
     },
@@ -357,7 +454,7 @@ export const SnowfallLoader = React.forwardRef<HTMLDivElement, SnowfallLoaderPro
 
     React.useEffect(() => {
       setMounted(true);
-      const wasMuted = window.localStorage?.getItem(SOUND_KEY) === "off";
+      const wasMuted = !isJingleOn();
       setMuted(wasMuted);
       startedAt.current = performance.now();
 
@@ -372,11 +469,13 @@ export const SnowfallLoader = React.forwardRef<HTMLDivElement, SnowfallLoaderPro
       }
 
       if (sound) {
-        const bells = bellsJingle(RAMP_FROM + RAMP + 0.75);
+        const level = Math.min(1, Math.max(0, volume));
+        // The generated bells are a little brighter than the recording, so they sit slightly lower.
+        const bells = bellsJingle(RAMP_FROM + RAMP + 0.75, level * 0.83);
         jingle.current =
           sound === "bells" ? bells
-          : typeof sound === "string" ? clipJingle(() => Promise.resolve(sound), bells)
-          : clipJingle(() => import("../sounds/jingle.generated").then((m) => m.jingleUrl), bells);
+          : typeof sound === "string" ? clipJingle(() => Promise.resolve(sound), bells, level)
+          : clipJingle(() => import("../sounds/jingle.generated").then((m) => m.jingleUrl), bells, level);
         if (!wasMuted) jingle.current.play(0);
       }
       const stop = canvasRef.current
@@ -384,7 +483,8 @@ export const SnowfallLoader = React.forwardRef<HTMLDivElement, SnowfallLoaderPro
         : (finish(), () => {});
       return () => {
         stop();
-        jingle.current?.stop();
+        // Fades out rather than cutting off, even though the loader is gone.
+        jingle.current?.release();
         jingle.current = null;
       };
       // Runs once: the loader plays through from mount.
@@ -394,7 +494,8 @@ export const SnowfallLoader = React.forwardRef<HTMLDivElement, SnowfallLoaderPro
     const toggleSound = () => {
       const next = !muted;
       setMuted(next);
-      window.localStorage?.setItem(SOUND_KEY, next ? "off" : "on");
+      // Shared with every <ChristmasMusicButton>, so the choice holds site-wide.
+      setJingleOn(!next);
       // Turning it on joins the jingle where the loader is now.
       if (next) jingle.current?.stop();
       else jingle.current?.play((performance.now() - startedAt.current) / 1000);

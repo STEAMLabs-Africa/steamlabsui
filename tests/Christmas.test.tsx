@@ -3,7 +3,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   Baubles, Christmas, ChristmasCountdown, ChristmasPreview, Frost, Icicles, SantaHat, SantaHatGraphic, SnowCap, SnowDrift,
-  Snowfall, SnowfallLoader, Snowflake, SnowGlobe, isChristmasSeason,
+  Snowfall, SnowfallLoader, Snowflake, SnowGlobe, isChristmasSeason, ChristmasMusic, ChristmasMusicButton, HangingSnowflakes,
 } from "../src";
 import { gravityFromTilt } from "../src/components/Snow";
 import { nextChristmas } from "../src/components/ChristmasCountdown";
@@ -141,5 +141,28 @@ describe("ChristmasCountdown", () => {
     expect(out).toContain("Krismasi Njema!");
     expect(out).not.toContain('role="timer"');
     expect(out).not.toContain("sla-snow-globe");
+  });
+});
+
+describe("hanging snowflakes and Christmas music", () => {
+  test("HangingSnowflakes: two strands in season, nothing out of it", () => {
+    const out = preview(<HangingSnowflakes tone="pacific" align="after" size={12} />);
+    expect(out).toContain("sla-hanging-snowflakes--pacific");
+    expect(out).toContain("sla-hanging-snowflakes--after");
+    expect(out.match(/sla-hanging-snowflakes__strand"/g)?.length).toBe(2);
+    expect(out).toContain('aria-hidden="true"');
+    expect(html(<HangingSnowflakes />)).toBe("");
+  });
+
+  test("ChristmasMusicButton: a labelled bell in season, on by default; nothing out of season", () => {
+    const out = preview(<ChristmasMusicButton offLabel="Muziek uit" />);
+    expect(out).toContain('aria-label="Muziek uit"');
+    expect(out).toContain('aria-pressed="true"');
+    expect(out).toContain("sla-music-button");
+    expect(html(<ChristmasMusicButton />)).toBe("");
+  });
+
+  test("ChristmasMusic renders no markup", () => {
+    expect(preview(<ChristmasMusic src="/jingle-loop.mp3" />)).toBe("");
   });
 });

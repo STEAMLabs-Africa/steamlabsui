@@ -3,8 +3,12 @@
  *   src/sounds/jingle.generated.ts  the MP3 as a data URL, loaded only when a loader plays
  *   dist/sounds/*                   the files themselves, for <audio src> use
  *
- * The recording is a 5.7 second cut of a free-to-use sleigh-bell sound effect,
- * mono, faded out at the end. Run with `bun scripts/build-sounds.ts`.
+ * jingle.mp3 / jingle.webm: a 5.7 second cut of a free-to-use sleigh-bell
+ * sound effect, mono, faded out at the end, for the loader.
+ * jingle-loop.mp3: 29.6 seconds of the same recording, faded in over 1 s and
+ * out over 2.5 s so it loops without a seam, for <ChristmasMusic>. Not built
+ * in: it is served as a file.
+ * Run with `bun scripts/build-sounds.ts`.
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +16,7 @@ import { join } from "node:path";
 const root = join(import.meta.dir, "..");
 const outDir = join(root, "dist/sounds");
 mkdirSync(outDir, { recursive: true });
-for (const file of ["jingle.mp3", "jingle.webm"]) copyFileSync(join(root, "assets/sounds", file), join(outDir, file));
+for (const file of ["jingle.mp3", "jingle.webm", "jingle-loop.mp3"]) copyFileSync(join(root, "assets/sounds", file), join(outDir, file));
 
 // MP3 plays in every browser, so it is the one that is built in.
 const mp3 = readFileSync(join(root, "assets/sounds/jingle.mp3"));
