@@ -1,8 +1,31 @@
 import * as React from "react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Christmas, ChristmasCountdown, ChristmasPreview, Snowfall, SnowGlobe } from "../../../src";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Christmas, ChristmasCountdown, ChristmasPreview, Snowfall, SnowfallLoader, SnowGlobe } from "../../../src";
+import { Logo } from "../../../src/logo";
 import type { Example } from "../types";
 
 const box: React.CSSProperties = { position: "relative", overflow: "hidden", borderRadius: 12, height: 220 };
+
+function SnowfallLoaderDemo() {
+  const [run, setRun] = React.useState(0);
+  return (
+    <div>
+      <div style={{ ...box, height: 420, background: "var(--background)", border: "1px solid var(--border)" }}>
+        <div style={{ padding: 32 }}>
+          <h3 style={{ margin: 0 }}>The page behind the loader</h3>
+          <p>It shows through the thick snow, then the snow thins out.</p>
+        </div>
+        {run > 0 && (
+          <SnowfallLoader key={run} contained>
+            <Logo variant="white" width={180} />
+          </SnowfallLoader>
+        )}
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <Button onClick={() => setRun((r) => r + 1)}>{run ? "Replay" : "Play the loader"}</Button>
+      </div>
+    </div>
+  );
+}
 
 export const examples: Example[] = [
   {
@@ -82,6 +105,31 @@ export const examples: Example[] = [
     ],
     notes: "Visitors who prefer reduced motion see no falling snow; with `gather` they see a still bank.",
     ground: "ink",
+  },
+  {
+    id: "snowfall-loader",
+    name: "SnowfallLoader",
+    category: "Seasonal",
+    summary:
+      "A Christmas loading screen. Tiny snowflakes fall in from the top and multiply into thick snow, the logo glows, the screen cross-fades to the page behind, and the snow thins out. About 5.5 seconds, with a sleigh-bell jingle and a bell button to turn them off.",
+    render: () => <SnowfallLoaderDemo />,
+    code: `{loading && (
+  <SnowfallLoader onReveal={() => setPageVisible(true)} onDone={() => setLoading(false)}>
+    <Logo variant="white" />
+  </SnowfallLoader>
+)}`,
+    props: [
+      { name: "children", type: "ReactNode", description: "What sits in the middle, usually a logo." },
+      { name: "contained", type: "boolean", default: "false", description: "Cover the nearest relative parent instead of the whole screen." },
+      { name: "baubles", type: "boolean", default: "true", description: "Line-drawn baubles hanging from the top." },
+      { name: "glow", type: "boolean", default: "true", description: "Fuel Yellow glow on the centre content at the thickest point." },
+      { name: "sound", type: 'boolean | "bells" | string', default: "true", description: 'true plays the built-in sleigh-bell recording; "bells" plays bells made in the browser; any other string is the URL of your own recording; false is silent.' },
+      { name: "soundOnLabel / soundOffLabel", type: "string", description: "Labels for the bell button." },
+      { name: "onReveal", type: "() => void", description: "The loading screen starts fading: show the page behind it." },
+      { name: "onDone", type: "() => void", description: "The last flake has gone. The loader renders nothing after this." },
+    ],
+    notes:
+      "Browsers only allow sound after the visitor has clicked or tapped on the site, so on a first visit the jingle stays silent until the bell button is used. The built-in recording (a free-to-use sound effect, about 46 KB) is only downloaded when a loader plays; the files are also at `steamlabsui/sounds/jingle.mp3` and `.webm`. If a recording cannot be played, bells made in the browser take over. Reduced-motion visitors get a plain fade and no sound. The screen colour is `--sla-loader-bg` and the snow is `--sla-snow`. It shows whatever the date: mount it only in season, for example with `useChristmasActive`.",
   },
   {
     id: "snow-globe",
