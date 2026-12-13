@@ -62,6 +62,7 @@ Every UI component found across the STEAMLabs Africa repositories on 2026-10-11,
 | `Frost`, `Baubles` | Seasonal | website `christmas/frost` |
 | `Snowfall` | Seasonal | website `christmas/snowfall` |
 | `SnowGlobe` | Seasonal | website `christmas/snow-globe` |
+| `SnowfallLoader` | Seasonal | new: Christmas loading screen |
 | `ChristmasCountdown` | Seasonal | website `christmas/christmas-countdown` (red band recoloured to brand tones) |
 
 ## Next candidates (not in v1.0)
@@ -97,7 +98,7 @@ These are tied to one product's data or routing, so they stay where they are and
 | | Count |
 |---|---|
 | Component files scanned (excluding hooks and index files) | 181 |
-| Component families in the library (v1.1) | 51 |
-| React exports in the library (including `Logo`) | 85 |
+| Component families in the library (v1.1) | 52 |
+| React exports in the library (including `Logo`) | 86 |
 | Next candidates | 20 |
 | Staying in their apps | the rest, listed above |

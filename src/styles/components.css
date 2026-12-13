@@ -618,6 +618,32 @@
 .sla-snow-globe__button:hover { background: var(--background); }
 .sla-snow-globe__hint { pointer-events: none; padding: 6px var(--space-3); background: rgba(0, 0, 0, .25); color: var(--background); font-weight: 500; }
 
+/* SnowfallLoader: a loading screen whose panel fades away behind thick snow.
+   --sla-loader-bg is the screen colour; the snow takes the canvas's `color`. */
+.sla-snowfall-loader { --sla-loader-bg: var(--ink); --sla-snow: #fff; position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.sla-snowfall-loader--contained { position: absolute; z-index: 5; }
+.sla-snowfall-loader--thin { pointer-events: none; }
+.sla-snowfall-loader__panel {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--sla-loader-bg); color: var(--ink-foreground); transition: opacity .5s ease-in-out .15s;
+}
+.sla-snowfall-loader--reveal .sla-snowfall-loader__panel { opacity: 0; }
+.sla-snowfall-loader__content { position: relative; transition: filter .3s ease-out; }
+.sla-snowfall-loader--reveal .sla-snowfall-loader__content--glow { filter: drop-shadow(0 0 6px var(--fuel)) drop-shadow(0 0 18px var(--fuel)); }
+.sla-snowfall-loader__baubles {
+  position: absolute; top: 0; left: 0; width: 100%; height: 240px; opacity: .9;
+  fill: none; stroke: var(--sla-snow); stroke-linecap: round; stroke-linejoin: round;
+}
+.sla-snowfall-loader__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--sla-snow); }
+.sla-snowfall-loader__sound {
+  position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center; cursor: pointer; border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .85); background: rgba(0, 0, 0, .3); color: #fff;
+}
+.sla-snowfall-loader__sound svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sla-snowfall-loader__sound--off { opacity: .8; }
+.sla-snowfall-loader__sound:focus-visible { outline: 3px solid var(--fuel); outline-offset: 2px; }
+
 .sla-countdown {
   --sla-band: var(--ink);
   position: relative; overflow: hidden; color: var(--ink-foreground);
@@ -654,4 +680,5 @@
   .sla-sign-in-button, .sla-sign-in-button:hover { transition: none; transform: none; }
   .sla-bauble, .sla-snowfall__column, .sla-snowfall__flake, .sla-snowfall__bank--grow { animation: none; }
   .sla-snow-globe__button { transition: none; }
+  .sla-snowfall-loader__content { transition: none; }
 }

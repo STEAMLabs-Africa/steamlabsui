@@ -3,7 +3,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   Baubles, Christmas, ChristmasCountdown, ChristmasPreview, Frost, Icicles, SantaHat, SantaHatGraphic, SnowCap, SnowDrift,
-  Snowfall, Snowflake, SnowGlobe, isChristmasSeason,
+  Snowfall, SnowfallLoader, Snowflake, SnowGlobe, isChristmasSeason,
 } from "../src";
 import { gravityFromTilt } from "../src/components/Snow";
 import { nextChristmas } from "../src/components/ChristmasCountdown";
@@ -84,6 +84,29 @@ describe("Snow", () => {
     const out = html(<SnowGlobe />);
     expect(out).toContain('<canvas aria-hidden="true" class="sla-snow-globe__canvas">');
     expect(out).not.toContain("<button");
+  });
+
+  test("SnowfallLoader server-renders the screen, its content and an empty canvas, with no sound button yet", () => {
+    const out = html(<SnowfallLoader><span>Logo</span></SnowfallLoader>);
+    expect(out).toContain('role="status"');
+    expect(out).toContain('class="sla-snowfall-loader"');
+    expect(out).toContain('<div class="sla-snowfall-loader__content sla-snowfall-loader__content--glow"><span>Logo</span></div>');
+    expect(out).toContain('<canvas aria-hidden="true" class="sla-snowfall-loader__canvas">');
+    expect(out).toContain("sla-snowfall-loader__baubles");
+    expect(out).not.toContain("<button");
+  });
+
+  test("SnowfallLoader options: contained, no baubles, no glow", () => {
+    const out = html(<SnowfallLoader contained baubles={false} glow={false} sound={false} />);
+    expect(out).toContain("sla-snowfall-loader--contained");
+    expect(out).not.toContain("sla-snowfall-loader__baubles");
+    expect(out).not.toContain("sla-snowfall-loader__content--glow");
+  });
+
+  test("the built-in jingle is an MP3 data URL small enough to ship", async () => {
+    const { jingleUrl } = await import("../src/sounds/jingle.generated");
+    expect(jingleUrl.startsWith("data:audio/mpeg;base64,")).toBe(true);
+    expect(jingleUrl.length).toBeLessThan(80_000);
   });
 
   test("gravityFromTilt: upright is down, tilted right is right, flat is nothing", () => {

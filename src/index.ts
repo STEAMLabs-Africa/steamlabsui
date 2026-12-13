@@ -74,6 +74,8 @@ export type {
 } from "./components/Christmas";
 export { Snowfall, SnowGlobe } from "./components/Snow";
 export type { SnowfallProps, SnowGlobeProps } from "./components/Snow";
+export { SnowfallLoader } from "./components/SnowfallLoader";
+export type { SnowfallLoaderProps } from "./components/SnowfallLoader";
 export { ChristmasCountdown } from "./components/ChristmasCountdown";
 export type { ChristmasCountdownProps, ChristmasCountdownLabels } from "./components/ChristmasCountdown";
 
