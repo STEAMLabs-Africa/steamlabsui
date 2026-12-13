@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Christmas, ChristmasCountdown, ChristmasPreview, Snowfall, SnowfallLoader, SnowGlobe } from "../../../src";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Christmas, ChristmasCountdown, ChristmasMusicButton, ChristmasPreview, Snowfall, SnowfallLoader, SnowGlobe } from "../../../src";
 import { Logo } from "../../../src/logo";
 import type { Example } from "../types";
 
@@ -124,6 +124,7 @@ export const examples: Example[] = [
       { name: "baubles", type: "boolean", default: "true", description: "Line-drawn baubles hanging from the top." },
       { name: "glow", type: "boolean", default: "true", description: "Fuel Yellow glow on the centre content at the thickest point." },
       { name: "sound", type: 'boolean | "bells" | string', default: "true", description: 'true plays the built-in sleigh-bell recording; "bells" plays bells made in the browser; any other string is the URL of your own recording; false is silent.' },
+      { name: "volume", type: "number", default: "0.3", description: "Loudness of the jingle, 0 to 1. It fades in when it starts and fades out whenever it stops." },
       { name: "soundOnLabel / soundOffLabel", type: "string", description: "Labels for the bell button." },
       { name: "onReveal", type: "() => void", description: "The loading screen starts fading: show the page behind it." },
       { name: "onDone", type: "() => void", description: "The last flake has gone. The loader renders nothing after this." },
@@ -184,5 +185,35 @@ export const examples: Example[] = [
       { name: "labels", type: "Partial<ChristmasCountdownLabels>", description: "Wording, English by default: title, description, merryTitle, merryDescription, days, hours, minutes, seconds, shake, allowMotion, tiltHint." },
     ],
     notes: "The numbers fill in after mount, so the server render and first paint agree.",
+  },
+  {
+    id: "christmas-music",
+    name: "ChristmasMusic",
+    category: "Seasonal",
+    summary:
+      "Quiet Christmas music looping behind the page, with a bell button to turn it off. It fades in and out instead of starting or stopping dead, and shares one on/off choice with the loader's bell, remembered on the device.",
+    render: () => (
+      <ChristmasPreview>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, padding: 24, color: "var(--foreground)" }}>
+          <ChristmasMusicButton />
+          <span>The bell turns Christmas sound on and off across the site.</span>
+        </div>
+      </ChristmasPreview>
+    ),
+    code: `import musicUrl from "steamlabsui/sounds/jingle-loop.mp3?url";
+
+{/* Once, near the root. Paused while the loader plays its own jingle. */}
+<ChristmasMusic src={musicUrl} paused={loaderShowing} />
+
+{/* Somewhere always visible, such as the header */}
+<ChristmasMusicButton />`,
+    props: [
+      { name: "src", type: "string", description: "URL of the track to loop. The library ships `sounds/jingle-loop.mp3`, 29.6 seconds that loop without a seam." },
+      { name: "volume", type: "number", default: "0.1", description: "Loudness, 0 to 1." },
+      { name: "paused", type: "boolean", default: "false", description: "Fade out and wait, for example while the loader plays." },
+      { name: "ChristmasMusicButton onLabel / offLabel", type: "string", description: "Labels for the bell while the music is off, and while it is on." },
+    ],
+    notes:
+      "Browsers only allow sound after the visitor has interacted with the site, so the music starts on the first tap, click or key press if it could not start before. Silent for reduced motion. Both render nothing out of season.",
   },
 ];

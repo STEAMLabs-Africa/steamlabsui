@@ -77,6 +77,10 @@ export type { SnowfallProps, SnowGlobeProps } from "./components/Snow";
 export { SnowfallLoader } from "./components/SnowfallLoader";
 export type { SnowfallLoaderProps } from "./components/SnowfallLoader";
 export { ChristmasCountdown } from "./components/ChristmasCountdown";
+export { HangingSnowflakes } from "./components/HangingSnowflakes";
+export { ChristmasMusic, ChristmasMusicButton } from "./components/ChristmasMusic";
+export type { ChristmasMusicProps, ChristmasMusicButtonProps } from "./components/ChristmasMusic";
+export type { HangingSnowflakesProps } from "./components/HangingSnowflakes";
 export type { ChristmasCountdownProps, ChristmasCountdownLabels } from "./components/ChristmasCountdown";
 
 // Utilities

@@ -64,6 +64,8 @@ Every UI component found across the STEAMLabs Africa repositories on 2026-10-11,
 | `SnowGlobe` | Seasonal | website `christmas/snow-globe` |
 | `SnowfallLoader` | Seasonal | new: Christmas loading screen |
 | `ChristmasCountdown` | Seasonal | website `christmas/christmas-countdown` (red band recoloured to brand tones) |
+| `HangingSnowflakes` | Seasonal | new: snowflakes that drop on strings when a button or link is hovered |
+| `ChristmasMusic`, `ChristmasMusicButton` | Seasonal | new: quiet looping music behind the page, with an on/off bell shared with the loader |
 
 ## Next candidates (not in v1.0)
 

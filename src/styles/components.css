@@ -684,3 +684,48 @@
   .sla-snow-globe__button { transition: none; }
   .sla-snowfall-loader__content { transition: none; }
 }
+
+/* Hanging snowflakes: drop on strings from the top edge while the parent is hovered or focused. */
+.sla-hanging-snowflakes {
+  position: absolute; top: 0; z-index: 1; display: flex; align-items: flex-start; gap: 3px;
+  padding: 0 3px; overflow: hidden; pointer-events: none; line-height: 0;
+}
+.sla-hanging-snowflakes--start { left: 8px; }
+.sla-hanging-snowflakes--center { left: 50%; transform: translateX(-50%); }
+.sla-hanging-snowflakes--after { left: calc(100% + 4px); }
+.sla-hanging-snowflakes--light { color: #fff; filter: drop-shadow(0 1px 1px rgba(20, 40, 60, .4)); }
+.sla-hanging-snowflakes--pacific { color: var(--pacific); }
+.sla-hanging-snowflakes__strand {
+  display: block; transform: translateY(-100%); opacity: 0;
+  transition: transform .45s cubic-bezier(.25, .9, .35, 1.25) var(--hang-delay), opacity .15s var(--hang-delay);
+}
+.sla-hanging-snowflakes__sway { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+.sla-hanging-snowflakes__string { display: block; width: 1.5px; height: var(--hang-len); background: currentColor; opacity: .8; }
+.sla-hanging-snowflakes__flake {
+  display: block; width: var(--hang-flake); height: var(--hang-flake); margin-top: -1px; overflow: visible;
+  fill: currentColor; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+}
+.sla-hanging-snowflakes__flake path { fill: none; }
+:is(:hover, :focus-visible) > .sla-hanging-snowflakes .sla-hanging-snowflakes__strand { transform: none; opacity: 1; }
+:is(:hover, :focus-visible) > .sla-hanging-snowflakes .sla-hanging-snowflakes__sway { animation: sla-hang-swing 1.6s ease-out var(--hang-delay) both; }
+@keyframes sla-hang-swing {
+  0% { transform: rotate(0); } 30% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); }
+  78% { transform: rotate(3deg); } 100% { transform: rotate(0); }
+}
+@media (hover: none) { .sla-hanging-snowflakes { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sla-hanging-snowflakes__strand { transform: none; transition: opacity .15s; }
+  :is(:hover, :focus-visible) > .sla-hanging-snowflakes .sla-hanging-snowflakes__sway { animation: none; }
+}
+@media print { .sla-hanging-snowflakes { display: none; } }
+
+/* Christmas music on/off bell: round, in the current text colour. */
+.sla-music-button {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; flex-shrink: 0;
+  border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; cursor: pointer;
+  transition: transform .15s var(--ease), opacity .15s;
+}
+.sla-music-button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sla-music-button:hover { transform: translateY(-1px); }
+.sla-music-button--off { opacity: .7; }
+.sla-music-button:focus-visible { outline: 3px solid var(--fuel); outline-offset: 2px; }
