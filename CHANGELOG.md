@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Added nine components for cards that open a section of an app, all in Data display:
+  - `LinkCard`: one section per card, with optional value chips and a footer (an `AvatarGroup`, a date, a `Progress` bar). `variant` picks one of ten looks: `outlined`, `reveal`, `tonal`, `elevated`, `footer`, `glow`, `bold`, `glass`, `clay` or `mono`. `empty` is the dashed state for a section with nothing set up.
+  - `CardChips`: the value chips, usable on their own. `tone: "attention"` is Fuel Yellow.
+  - `HubCard`: a card that lists the pages inside a section as links. `variant` is `plain`, `progress` (a small bar per link) or `glow`.
+  - `LinkRows`: a grouped list of drill-down rows, `plain` or `tonal`.
+  - `StatCard`: a link led by one number, as `number`, `tile`, `gauge`, `row` or `bold`.
+  - `BentoCard`: a tile with a preview drawing, built from `groups` of people or your own `preview`.
+  - `TicketCard`: a ticket with a stub and notches; `progress` adds a bar.
+  - `FolderCard`: a folder that opens on hover and focus; `chips` go on a page that slides out.
+  - `TitleCard`: an outlined title that fills with colour, `fill` or `mono`.
+  - Every one takes `asChild` (or a `link` per row) for router links, uses tokens only, and stops moving under reduced motion.
+- Docs: a hub page example built from six `LinkCard`s in a `TileGrid`.
+
 ## 1.3.0
 
 - Added `HangingSnowflakes` to the Seasonal category: put it inside a button or link (with `position: relative`) and two snowflakes drop on strings from its top edge on hover or keyboard focus, then sway to a stop. `tone` is `"light"` or `"pacific"`, `align` is `"start"`, `"center"` or `"after"` (just past the label), and `size` sets the larger flake. Hidden on touch screens, still for reduced motion.

@@ -25,3 +25,36 @@ export const Slot = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLEleme
   },
 );
 Slot.displayName = "Slot";
+
+/** Keeps a percentage between 0 and 100. */
+export const clampPercent = (n: number): number => Math.max(0, Math.min(100, n));
+
+export interface LinkRootProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  asChild?: boolean;
+  /** The card's content, placed inside the link. */
+  inner: React.ReactNode;
+}
+
+/**
+ * The root of a clickable card: an `<a>`, or with `asChild` the single child
+ * element (such as a router link) with `inner` placed inside it.
+ */
+export const LinkRoot = React.forwardRef<HTMLAnchorElement, LinkRootProps>(({ asChild, inner, children, ...props }, ref) => {
+  if (asChild && React.isValidElement(children)) {
+    return React.createElement(
+      Slot,
+      { ...(props as React.HTMLAttributes<HTMLElement>), ref: ref as React.Ref<HTMLElement> },
+      React.cloneElement(children, {}, inner),
+    );
+  }
+  return React.createElement("a", { ...props, ref }, inner);
+});
+LinkRoot.displayName = "LinkRoot";
+
+/** Points a card's glow at the pointer by setting --glow-x and --glow-y on it. */
+export function trackGlow(e: React.PointerEvent<HTMLElement>): void {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--glow-x", `${e.clientX - r.left}px`);
+  el.style.setProperty("--glow-y", `${e.clientY - r.top}px`);
+}

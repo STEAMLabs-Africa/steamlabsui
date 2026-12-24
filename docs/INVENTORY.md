@@ -66,6 +66,15 @@ Every UI component found across the STEAMLabs Africa repositories on 2026-10-11,
 | `ChristmasCountdown` | Seasonal | website `christmas/christmas-countdown` (red band recoloured to brand tones) |
 | `HangingSnowflakes` | Seasonal | new: snowflakes that drop on strings when a button or link is hovered |
 | `ChristmasMusic`, `ChristmasMusicButton` | Seasonal | new: quiet looping music behind the page, with an on/off bell shared with the loader |
+| `CardChips` | Data display | new (card gallery 07, 21, 25): value chips for cards |
+| `LinkCard` | Data display | new (card gallery 01, 04-07, 12, 13, 15, 16, 19, 21): a card that opens one section |
+| `HubCard` | Data display | new (card gallery 02, 22, 28): a card that lists its sub-pages |
+| `LinkRows` | Data display | new (card gallery 03, 30): a grouped list of drill-down rows |
+| `StatCard` | Data display | new (card gallery 09, 10, 11, 24, 29): a card led by one number |
+| `BentoCard` | Data display | new (card gallery 08, 23): a tile with a preview drawing |
+| `TicketCard` | Data display | new (card gallery 14, 26): a card with a ticket stub |
+| `FolderCard` | Data display | new (card gallery 17, 25): a folder that opens on hover |
+| `TitleCard` | Data display | new (card gallery 20, 27): a card whose title is the graphic |
 
 ## Next candidates (not in v1.0)
 

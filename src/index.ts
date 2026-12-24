@@ -45,6 +45,26 @@ export type {
   ProgressProps, ProgressRingProps, Step, StepState, StepsProps, AccordionItemProps,
 } from "./components/Display";
 
+// Clickable cards that open a section
+export { CardChips } from "./components/CardChips";
+export type { CardChip, CardChipsProps } from "./components/CardChips";
+export { LinkCard } from "./components/LinkCard";
+export type { LinkCardProps, LinkCardVariant } from "./components/LinkCard";
+export { HubCard } from "./components/HubCard";
+export type { HubCardProps, HubLink } from "./components/HubCard";
+export { LinkRows } from "./components/LinkRows";
+export type { LinkRowsProps, LinkRow } from "./components/LinkRows";
+export { StatCard } from "./components/StatCard";
+export type { StatCardProps, StatCardVariant } from "./components/StatCard";
+export { BentoCard } from "./components/BentoCard";
+export type { BentoCardProps, BentoGroup } from "./components/BentoCard";
+export { TicketCard } from "./components/TicketCard";
+export type { TicketCardProps } from "./components/TicketCard";
+export { FolderCard } from "./components/FolderCard";
+export type { FolderCardProps } from "./components/FolderCard";
+export { TitleCard } from "./components/TitleCard";
+export type { TitleCardProps } from "./components/TitleCard";
+
 // Navigation
 export { Tabs, TabsList, TabsTrigger, TabsContent, Breadcrumb, Pagination, pageRange, SkipLink } from "./components/Navigation";
 export type { TabsProps, TabsTriggerProps, TabsContentProps, BreadcrumbProps, PaginationProps } from "./components/Navigation";
